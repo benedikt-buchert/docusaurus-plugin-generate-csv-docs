@@ -156,6 +156,33 @@ describe('generateCsvDocs', () => {
     ).toEqual(['feed.sample.csv', 'feed.tableschema.json']);
   });
 
+  it('lets a contract narrow a shared number column to integer', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', {
+      ...contract,
+      properties: { price: { type: 'integer' } },
+    });
+
+    await generateCsvDocs(base());
+
+    const table = JSON.parse(
+      read('static/table-schemas/feed.tableschema.json'),
+    );
+    expect(table.fields.find((f) => f.name === 'price').type).toBe('integer');
+  });
+
+  it('refuses a contract that changes a column to another type', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', {
+      ...contract,
+      properties: { price: { type: 'string' } },
+    });
+
+    await expect(generateCsvDocs(base())).rejects.toThrow(
+      'feed: incompatible types',
+    );
+  });
+
   it('fails with every broken contract named', async () => {
     write('static/schemas/csv/a.json', {
       properties: { tags: { type: 'array' } },
