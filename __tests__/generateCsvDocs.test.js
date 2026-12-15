@@ -155,6 +155,17 @@ describe('generateCsvDocs', () => {
     },
   );
 
+  it('refuses to delete a section folder with files it did not write', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+    write('docs/guides/intro.md', 'keep');
+
+    await expect(
+      generateCsvDocs({ ...base(), section: 'guides' }),
+    ).rejects.toThrow('holds files this plugin did not write (intro.md)');
+    expect(read('docs/guides/intro.md')).toBe('keep');
+  });
+
   it('accepts a nested section', async () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', contract);

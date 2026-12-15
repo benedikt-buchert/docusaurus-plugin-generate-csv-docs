@@ -39,7 +39,8 @@ plugins: [
 | `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link |
 
 The plugin owns `docs/<section>/` and `static/table-schemas/`: it deletes and rewrites them on every
-start and build. Put your own text in [partials](#partials), not in those folders.
+start and build. Put your own text in [partials](#partials), not in those folders. If `docs/<section>/`
+already holds files other than `.mdx` pages and `_category_.json`, generation stops instead of deleting them.
 
 ## Write a contract
 

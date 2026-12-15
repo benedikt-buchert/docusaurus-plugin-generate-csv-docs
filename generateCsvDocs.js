@@ -47,7 +47,7 @@ export default async function generateCsvDocs({
   // The section folder is deleted and rewritten: plain folder names only, no leading _ (Docusaurus skips those), never docs/partials.
   if (!/^[a-z0-9-][\w-]*(\/[a-z0-9-][\w-]*)*$/i.test(section) || section.split('/')[0].toLowerCase() === 'partials')
     throw new Error(
-      `section must be a folder name like "csv-reference" (not "partials"), got ${JSON.stringify(section)}`,
+      `section must be a folder name like "csv-reference", not "partials" and not starting with "_", got ${JSON.stringify(section)}`,
     );
   const { schemaDir, outputDir } = getPathsForVersion(version, siteDir);
   const contractsDir = path.join(schemaDir, CONTRACTS_DIR);
@@ -112,6 +112,21 @@ export default async function generateCsvDocs({
   // Write only once every contract is valid, so a broken one never leaves half a section.
   fs.rmSync(assetsDir, { recursive: true, force: true });
   fs.mkdirSync(assetsDir, { recursive: true });
+  // Only ever delete what this plugin writes: refuse a folder with other files in it.
+  const foreign = fs.existsSync(docsDir)
+    ? fs
+        .readdirSync(docsDir, { withFileTypes: true })
+        .filter(
+          (e) =>
+            !e.isFile() ||
+            !(e.name === '_category_.json' || e.name.endsWith('.mdx')),
+        )
+        .map((e) => e.name)
+    : [];
+  if (foreign.length)
+    throw new Error(
+      `${path.relative(siteDir, docsDir)} holds files this plugin did not write (${foreign.join(', ')}). Pick another section or move them.`,
+    );
   fs.rmSync(docsDir, { recursive: true, force: true });
   fs.mkdirSync(docsDir, { recursive: true });
   fs.writeFileSync(
