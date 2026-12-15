@@ -147,15 +147,10 @@ describe('renderCsvDoc', () => {
     expect(page()).toContain(
       '[download example](pathname:///table-schemas/next/product-feed.sample.csv)',
     );
-    expect(page()).toContain(
-      '[Table Schema](pathname:///table-schemas/next/product-feed.tableschema.json)',
-    );
   });
 
-  it('shows the plugin command to check a file', () => {
-    expect(page()).toContain(
-      '```bash\nnpx docusaurus validate-csv product-feed path/to/file.csv\n```',
-    );
+  it('does not show the validate-csv command', () => {
+    expect(page()).not.toContain('validate-csv');
   });
 
   it('writes frontmatter like the schema docs', () => {

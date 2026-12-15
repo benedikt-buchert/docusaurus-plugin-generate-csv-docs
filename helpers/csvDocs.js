@@ -230,13 +230,6 @@ export function renderCsvDoc({
     '',
     ...fileRules(table, delimiter).map((r) => `- ${r}`),
     '',
-    '## Check a file',
-    '',
-    '```bash',
-    `npx docusaurus validate-csv ${name} path/to/file.csv`,
-    '```',
-    '',
-    `Uses [Frictionless](https://framework.frictionlessdata.io/) with the generated [Table Schema](pathname://${assetsUrl}/${name}.tableschema.json).`,
     partials.bottom && '\n<BottomPartial />',
     '',
   ]

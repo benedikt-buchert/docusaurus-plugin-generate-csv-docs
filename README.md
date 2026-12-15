@@ -80,7 +80,6 @@ Plain MDX with the same frontmatter as the schema docs (title, description, edit
 - the example file
 - a column table: Column, Type, Constraints, Examples, Description (plus `unique` for primary key columns)
 - the file rules that apply to the columns (delimiter and quoting, empty cells, numbers, dates, unique key)
-- the command to check a file
 
 Pages are regenerated on `docusaurus start` and `docusaurus build`, for every docs version.
 
