@@ -1,0 +1,16 @@
+{
+  "name": "demo",
+  "private": true,
+  "scripts": {
+    "start": "docusaurus start",
+    "build": "docusaurus build",
+    "validate-csv": "docusaurus validate-csv"
+  },
+  "dependencies": {
+    "@docusaurus/core": "^3.9.2",
+    "@docusaurus/preset-classic": "^3.9.2",
+    "docusaurus-plugin-generate-csv-docs": "file:..",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

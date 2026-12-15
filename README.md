@@ -1,5 +1,7 @@
 # docusaurus-plugin-generate-csv-docs
 
+**[Live demo](https://benedikt-buchert.github.io/docusaurus-plugin-generate-csv-docs/)**
+
 Docusaurus v3 plugin that documents and checks CSV files from **CSV contracts written in JSON Schema**.
 Contracts can `$ref` the same components as your tracking schemas, so a CSV export, an API and the
 dataLayer share one definition.
@@ -113,6 +115,8 @@ the next start or build.
 npm install
 npm test
 ```
+
+Demo site in `demo/`: `cd demo && npm install && npm start`.
 
 ## License
 
