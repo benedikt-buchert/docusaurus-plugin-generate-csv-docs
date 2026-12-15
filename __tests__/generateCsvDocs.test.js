@@ -1,0 +1,170 @@
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import generateCsvDocs from '../generateCsvDocs';
+
+const component = {
+  $id: 'https://example.com/schemas/components/product.json',
+  type: 'object',
+  properties: {
+    id: { type: 'string', description: 'Product ID.', examples: ['A1', 'B2'] },
+    price: { type: 'number', description: 'Unit price.', examples: [9.5, 3] },
+  },
+};
+
+const contract = {
+  $id: 'https://example.com/schemas/csv/feed.json',
+  title: 'Feed CSV',
+  description: 'One row per product.',
+  'x-csv': { fileName: 'feed.csv', primaryKey: ['id'] },
+  allOf: [{ $ref: '../components/product.json' }],
+  properties: { price: { minimum: 0 } },
+  required: ['id', 'price'],
+  'x-csv-columns': ['id', 'price'],
+};
+
+let siteDir;
+const write = (rel, data) => {
+  const file = path.join(siteDir, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(
+    file,
+    typeof data === 'string' ? data : JSON.stringify(data),
+  );
+};
+const read = (rel) => fs.readFileSync(path.join(siteDir, rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.join(siteDir, rel));
+const base = () => ({
+  siteDir,
+  organizationName: 'org',
+  projectName: 'repo',
+});
+
+beforeEach(() => {
+  siteDir = fs.mkdtempSync(path.join(os.tmpdir(), 'csv-docs-'));
+});
+afterEach(() => fs.rmSync(siteDir, { recursive: true, force: true }));
+
+describe('generateCsvDocs', () => {
+  it('writes Table Schema, sample and page for an unversioned site', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    const result = await generateCsvDocs(base());
+
+    expect(result).toEqual(['feed']);
+    const table = JSON.parse(
+      read('static/table-schemas/feed.tableschema.json'),
+    );
+    expect(table.fields.map((f) => f.name)).toEqual(['id', 'price']);
+    expect(read('static/table-schemas/feed.sample.csv')).toBe(
+      'id,price\nA1,9.5\nB2,3\n',
+    );
+    const page = read('docs/csv-reference/feed.mdx');
+    expect(page).toContain('# Feed CSV');
+    expect(page).toContain('(pathname:///table-schemas/feed.sample.csv)');
+    expect(page).toContain(
+      'custom_edit_url: https://github.com/org/repo/edit/main/',
+    );
+    expect(page).toMatch(
+      /custom_edit_url: .*\/static\/schemas\/csv\/feed\.json\n/,
+    );
+    expect(JSON.parse(read('docs/csv-reference/_category_.json'))).toEqual({
+      label: 'CSV Reference',
+    });
+  });
+
+  it('uses the version folders like the schema docs', async () => {
+    write('versions.json', ['1.0.0']);
+    write('static/schemas/next/components/product.json', component);
+    write('static/schemas/next/csv/feed.json', contract);
+    write('static/schemas/1.0.0/components/product.json', component);
+    write('static/schemas/1.0.0/csv/feed.json', contract);
+
+    await generateCsvDocs({ ...base(), version: 'current' });
+    await generateCsvDocs({ ...base(), version: '1.0.0' });
+
+    expect(read('docs/csv-reference/feed.mdx')).toContain(
+      'pathname:///table-schemas/next/feed.sample.csv',
+    );
+    expect(exists('static/table-schemas/next/feed.tableschema.json')).toBe(
+      true,
+    );
+    expect(
+      read('versioned_docs/version-1.0.0/csv-reference/feed.mdx'),
+    ).toContain('pathname:///table-schemas/1.0.0/feed.sample.csv');
+    expect(exists('static/table-schemas/1.0.0/feed.tableschema.json')).toBe(
+      true,
+    );
+  });
+
+  it('does nothing for a version without CSV contracts', async () => {
+    write('docs/csv-reference/keep.mdx', 'hand-written');
+
+    expect(await generateCsvDocs(base())).toEqual([]);
+    expect(read('docs/csv-reference/keep.mdx')).toBe('hand-written');
+  });
+
+  it('includes scoped partials, like the schema docs', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+    write('docs/partials/csv-reference/_feed.mdx', 'Top');
+    write('docs/partials/csv-reference/_feed_bottom.mdx', 'Bottom');
+
+    await generateCsvDocs(base());
+
+    const page = read('docs/csv-reference/feed.mdx');
+    expect(page).toContain(
+      "import TopPartial from '@site/docs/partials/csv-reference/_feed.mdx';",
+    );
+    expect(page).toContain(
+      "import BottomPartial from '@site/docs/partials/csv-reference/_feed_bottom.mdx';",
+    );
+  });
+
+  it('honours the section, label and editUrlBase options', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    await generateCsvDocs({
+      ...base(),
+      section: 'files',
+      label: 'Files',
+      editUrlBase: 'https://git.example.com/edit/',
+    });
+
+    expect(JSON.parse(read('docs/files/_category_.json'))).toEqual({
+      label: 'Files',
+    });
+    expect(read('docs/files/feed.mdx')).toMatch(
+      /custom_edit_url: https:\/\/git\.example\.com\/edit\/.*static\/schemas\/csv\/feed\.json\n/,
+    );
+  });
+
+  it('removes pages and files of deleted contracts', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+    write('docs/csv-reference/old.mdx', 'stale');
+    write('static/table-schemas/old.tableschema.json', '{}');
+    write('static/table-schemas/old.sample.csv', 'a');
+
+    await generateCsvDocs(base());
+
+    expect(exists('docs/csv-reference/old.mdx')).toBe(false);
+    expect(
+      fs.readdirSync(path.join(siteDir, 'static/table-schemas')).sort(),
+    ).toEqual(['feed.sample.csv', 'feed.tableschema.json']);
+  });
+
+  it('fails with every broken contract named', async () => {
+    write('static/schemas/csv/a.json', {
+      properties: { tags: { type: 'array' } },
+      'x-csv-columns': ['tags'],
+    });
+    write('static/schemas/csv/b.json', { 'x-csv-columns': ['missing'] });
+
+    await expect(generateCsvDocs(base())).rejects.toThrow(
+      /a: a\.tags: array cannot be a CSV column[\s\S]*b: b\.missing: column is not defined/,
+    );
+  });
+});
