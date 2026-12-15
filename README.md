@@ -34,7 +34,7 @@ plugins: [
 
 | Option        | Default                                        | Description                        |
 | ------------- | ---------------------------------------------- | ---------------------------------- |
-| `section`     | `csv-reference`                                | Docs folder and URL segment. Folder names only (`a/b` is fine), not `partials` |
+| `section`     | `csv-reference`                                | Docs folder and URL segment. Folder names only (`a/b` is fine), not `partials`, none starting with `_` |
 | `label`       | `CSV Reference`                                | Sidebar label                      |
 | `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link |
 

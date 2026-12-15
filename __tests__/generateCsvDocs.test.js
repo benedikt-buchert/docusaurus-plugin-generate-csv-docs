@@ -141,7 +141,7 @@ describe('generateCsvDocs', () => {
     );
   });
 
-  it.each(['', '.', '../docs', 'a/../..', '/abs', 'partials', 'Partials', 'partials/x'])(
+  it.each(['', '.', '../docs', 'a/../..', '/abs', 'partials', 'Partials', 'partials/x', '_csv', 'ref/_csv'])(
     'refuses section %j so docs/ is never deleted',
     async (section) => {
       write('static/schemas/components/product.json', component);

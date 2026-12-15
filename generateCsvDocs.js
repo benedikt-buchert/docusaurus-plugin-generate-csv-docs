@@ -44,8 +44,8 @@ export default async function generateCsvDocs({
   section = 'csv-reference',
   label = 'CSV Reference',
 }) {
-  // The section folder is deleted and rewritten: plain folder names only, never docs/partials.
-  if (!/^[\w-]+(\/[\w-]+)*$/.test(section) || section.split('/')[0].toLowerCase() === 'partials')
+  // The section folder is deleted and rewritten: plain folder names only, no leading _ (Docusaurus skips those), never docs/partials.
+  if (!/^[a-z0-9-][\w-]*(\/[a-z0-9-][\w-]*)*$/i.test(section) || section.split('/')[0].toLowerCase() === 'partials')
     throw new Error(
       `section must be a folder name like "csv-reference" (not "partials"), got ${JSON.stringify(section)}`,
     );
