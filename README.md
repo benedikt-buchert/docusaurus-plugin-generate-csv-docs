@@ -40,7 +40,8 @@ plugins: [
 
 The plugin owns `docs/<section>/` and `static/table-schemas/`: it deletes and rewrites them on every
 start and build. Put your own text in [partials](#partials), not in those folders. If `docs/<section>/`
-already holds files other than `.mdx` pages and `_category_.json`, generation stops instead of deleting them.
+already holds files other than `.mdx` pages, `_category_.json`, `.DS_Store` or `Thumbs.db`, generation
+stops instead of deleting them.
 
 ## Write a contract
 
