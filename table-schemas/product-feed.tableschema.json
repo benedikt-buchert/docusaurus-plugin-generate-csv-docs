@@ -1,0 +1,41 @@
+{
+  "$schema": "https://specs.frictionlessdata.io/schemas/table-schema.json",
+  "title": "Product Feed CSV",
+  "description": "The daily product export. Each row is one product.",
+  "fields": [
+    {
+      "name": "item_id",
+      "type": "string",
+      "description": "Product SKU.",
+      "example": "SKU_12345",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "item_name",
+      "type": "string",
+      "description": "Product name.",
+      "example": "Stan and Friends Tee",
+      "constraints": {
+        "required": true
+      }
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "description": "Price of one unit after any discount.",
+      "example": "9.99",
+      "constraints": {
+        "required": true,
+        "minimum": 0
+      }
+    }
+  ],
+  "missingValues": [
+    ""
+  ],
+  "primaryKey": [
+    "item_id"
+  ]
+}

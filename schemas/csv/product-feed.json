@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Product Feed CSV",
+  "description": "The daily product export. Each row is one product.",
+  "x-csv": { "fileName": "product_feed_YYYYMMDD.csv", "delimiter": ",", "primaryKey": ["item_id"] },
+  "allOf": [{ "$ref": "../components/products.json" }],
+  "properties": {
+    "price": { "minimum": 0, "description": "Price of one unit after any discount." }
+  },
+  "required": ["item_id", "item_name", "price"],
+  "x-csv-columns": ["item_id", "item_name", "price"]
+}

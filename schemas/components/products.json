@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "item_id": { "type": "string", "description": "Product SKU.", "examples": ["SKU_12345"] },
+    "item_name": { "type": "string", "description": "Product name.", "examples": ["Stan and Friends Tee"] },
+    "price": { "type": "number", "description": "Price of one unit.", "examples": [9.99] }
+  }
+}
