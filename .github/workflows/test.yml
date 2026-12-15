@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install frictionless
+      - run: pip install 'frictionless==5.*'
       - run: npm test
         env:
           REQUIRE_FRICTIONLESS: '1'

@@ -61,6 +61,19 @@ suite('Frictionless and the generated Table Schema agree', () => {
     expect(validateCsv({ siteDir, run })).toBe(true);
   });
 
+  // Baseline for the reject cases below: the same file with a valid row passes.
+  it('accepts the hand-written base file with a valid row', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+    await generateCsvDocs({ siteDir, organizationName: 'o', projectName: 'p' });
+    const file = write(
+      'good.csv',
+      'id;quantity;code;in_stock;updated_at\nSKU_1;1;a7;true;\nSKU_3;2;c9;false;2026-12-15T08:00:00Z\n',
+    );
+
+    expect(validateCsv({ siteDir, contract: 'feed', file, run })).toBe(true);
+  });
+
   it.each([
     ['a non-integer quantity', 'SKU_3;1.5;a7;true;'],
     ['an id that breaks the pattern', 'X_3;1;a7;true;'],
