@@ -74,6 +74,21 @@ describe('generateCsvDocs', () => {
     });
   });
 
+  it.each([
+    ['at the repo root', '', 'static/schemas/csv/feed.json'],
+    ['in a subfolder', 'demo', 'demo/static/schemas/csv/feed.json'],
+  ])('links the source file for a site %s', async (_, sub, file) => {
+    fs.mkdirSync(path.join(siteDir, '.git'));
+    write(`${sub}/static/schemas/components/product.json`, component);
+    write(`${sub}/static/schemas/csv/feed.json`, contract);
+
+    await generateCsvDocs({ ...base(), siteDir: path.join(siteDir, sub) });
+
+    expect(read(`${sub}/docs/csv-reference/feed.mdx`)).toContain(
+      `custom_edit_url: https://github.com/org/repo/edit/main/${file}\n`,
+    );
+  });
+
   it('uses the version folders like the schema docs', async () => {
     write('versions.json', ['1.0.0']);
     write('static/schemas/next/components/product.json', component);

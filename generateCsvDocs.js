@@ -14,6 +14,15 @@ export function assetsUrlFor(version) {
   return `/table-schemas/${version === 'current' ? 'next' : version}`;
 }
 
+// Edit links are relative to the repo root: the nearest folder with .git.
+// No .git found (e.g. a copy outside git): the folder above the site.
+function repoRoot(siteDir) {
+  for (let dir = siteDir; ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (dir === path.dirname(dir)) return path.join(siteDir, '..');
+  }
+}
+
 async function loadFlatSchema(file) {
   const schema = await new $RefParser().dereference(file, localRefOptions);
   return mergeAllOf(schema, {
@@ -56,6 +65,7 @@ export default async function generateCsvDocs({
     editUrlBase ||
     `https://github.com/${organizationName}/${projectName}/edit/main`
   ).replace(/\/+$/, '');
+  const root = repoRoot(siteDir);
   const toPosix = (p) => p.split(path.sep).join('/');
   const partial = (file) =>
     fs.existsSync(path.join(partialsDir, file))
@@ -79,7 +89,7 @@ export default async function generateCsvDocs({
         schema.properties || {},
         schema['x-csv']?.delimiter || ',',
       );
-      const editUrl = `${editBase}/${toPosix(path.relative(path.join(siteDir, '..'), sourcePath))}`;
+      const editUrl = `${editBase}/${toPosix(path.relative(root, sourcePath))}`;
       pages.push({
         name,
         table,
