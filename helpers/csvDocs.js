@@ -62,18 +62,16 @@ export function toTableSchema(name, schema) {
   const required = new Set(schema.required || []);
   const columns = schema['x-csv-columns'] || Object.keys(props);
   const csv = schema['x-csv'] || {};
-  const keys = [].concat(csv.primaryKey || []);
-  const notColumns = [...new Set([...required, ...keys])].filter(
-    (c) => !columns.includes(c),
-  );
+  const mustFill = [
+    ...new Set([...required, ...[].concat(csv.primaryKey || [])]),
+  ];
+  const notColumns = mustFill.filter((c) => !columns.includes(c));
   if (notColumns.length)
     throw new Error(
       `${name}: required or primary key but not a column: ${notColumns.join(', ')}`,
     );
   // The sample file must pass its own contract, so these cells need a value.
-  const noExamples = [...new Set([...required, ...keys])].filter(
-    (c) => !props[c]?.examples?.length,
-  );
+  const noExamples = mustFill.filter((c) => !props[c]?.examples?.length);
   if (noExamples.length)
     throw new Error(
       `${name}: required or primary key column needs examples: ${noExamples.join(', ')}`,
@@ -112,7 +110,7 @@ export function sampleCsv(table, props, delimiter = ',') {
   const counts = table.fields
     .filter((f) => keyCols.has(f.name))
     .map((f) => examples(f).length);
-  const rowCount = Math.max(1, Math.min(3, ...counts));
+  const rowCount = Math.min(3, ...counts); // toTableSchema ensures each count >= 1
   const lines = [table.fields.map((f) => f.name).join(delimiter)];
   for (let i = 0; i < rowCount; i += 1) {
     lines.push(

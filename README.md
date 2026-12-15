@@ -66,6 +66,8 @@ Put one JSON Schema per CSV file in `static/schemas/next/csv/` (or `static/schem
 
 - `x-csv-columns`: the columns, in file order.
 - `x-csv`: file name, delimiter (default `,`) and primary key.
+- Every required and primary key column needs `examples`, so the generated sample passes its own
+  contract. Primary key columns must be listed in `x-csv-columns`.
 - Properties in the contract override the referenced component, so you can tighten rules and rewrite
   descriptions for people working with the file.
 - Every column needs exactly one type. Columns must be flat: objects, arrays, `oneOf`/`anyOf`/`if`/`not`
