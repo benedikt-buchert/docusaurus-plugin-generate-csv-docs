@@ -44,10 +44,10 @@ export default async function generateCsvDocs({
   section = 'csv-reference',
   label = 'CSV Reference',
 }) {
-  // The section folder is deleted and rewritten, so it must be one plain folder name.
-  if (!/^[\w-]+$/.test(section))
+  // The section folder is deleted and rewritten: plain folder names only, never docs/partials.
+  if (!/^[\w-]+(\/[\w-]+)*$/.test(section) || section.split('/')[0] === 'partials')
     throw new Error(
-      `section must be a folder name like "csv-reference", got ${JSON.stringify(section)}`,
+      `section must be a folder name like "csv-reference" (not "partials"), got ${JSON.stringify(section)}`,
     );
   const { schemaDir, outputDir } = getPathsForVersion(version, siteDir);
   const contractsDir = path.join(schemaDir, CONTRACTS_DIR);

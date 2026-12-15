@@ -141,7 +141,7 @@ describe('generateCsvDocs', () => {
     );
   });
 
-  it.each(['', '.', '../docs', 'a/b'])(
+  it.each(['', '.', '../docs', 'a/../..', '/abs', 'partials', 'partials/x'])(
     'refuses section %j so docs/ is never deleted',
     async (section) => {
       write('static/schemas/components/product.json', component);
@@ -154,6 +154,15 @@ describe('generateCsvDocs', () => {
       expect(read('docs/intro.md')).toBe('keep');
     },
   );
+
+  it('accepts a nested section', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    await generateCsvDocs({ ...base(), section: 'reference/csv' });
+
+    expect(exists('docs/reference/csv/feed.mdx')).toBe(true);
+  });
 
   it('removes pages and files of deleted contracts', async () => {
     write('static/schemas/components/product.json', component);
