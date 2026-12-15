@@ -70,13 +70,6 @@ export function toTableSchema(name, schema) {
     throw new Error(
       `${name}: required or primary key but not a column: ${notColumns.join(', ')}`,
     );
-  // The sample file must pass its own contract, so these cells need a value.
-  const noExamples = mustFill.filter((c) => !props[c]?.examples?.length);
-  if (noExamples.length)
-    throw new Error(
-      `${name}: required or primary key column needs examples: ${noExamples.join(', ')}`,
-    );
-
   const table = {
     $schema: 'https://specs.frictionlessdata.io/schemas/table-schema.json',
     title: schema.title,
@@ -86,6 +79,13 @@ export function toTableSchema(name, schema) {
     ),
     missingValues: [''],
   };
+  // After the fields, so an undefined column gets toField's clearer error.
+  // The sample file must pass its own contract, so these cells need a value.
+  const noExamples = mustFill.filter((c) => !props[c]?.examples?.length);
+  if (noExamples.length)
+    throw new Error(
+      `${name}: required or primary key column needs examples: ${noExamples.join(', ')}`,
+    );
   if (csv.primaryKey) table.primaryKey = csv.primaryKey;
   return table;
 }

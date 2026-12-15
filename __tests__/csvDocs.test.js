@@ -97,6 +97,17 @@ describe('toTableSchema', () => {
     );
   });
 
+  it('reports a misspelled property as undefined, not as missing examples', () => {
+    const typo = {
+      required: ['sku'],
+      'x-csv-columns': ['sku'],
+      properties: { SKU: { type: 'string', examples: ['A'] } },
+    };
+    expect(() => toTableSchema('x', typo)).toThrow(
+      'x.sku: column is not defined in the schema',
+    );
+  });
+
   it('refuses a column without a type', () => {
     const untyped = {
       properties: { flag: { description: 'no type' } },
