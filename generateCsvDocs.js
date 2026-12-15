@@ -109,9 +109,6 @@ export default async function generateCsvDocs({
   if (errors.length)
     throw new Error(`Invalid CSV contracts:\n${errors.join('\n')}`);
 
-  // Write only once every contract is valid, so a broken one never leaves half a section.
-  fs.rmSync(assetsDir, { recursive: true, force: true });
-  fs.mkdirSync(assetsDir, { recursive: true });
   // Only ever delete what this plugin writes: refuse a folder with other files in it.
   const foreign = fs.existsSync(docsDir)
     ? fs
@@ -127,6 +124,9 @@ export default async function generateCsvDocs({
     throw new Error(
       `${path.relative(siteDir, docsDir)} holds files this plugin did not write (${foreign.join(', ')}). Pick another section or move them.`,
     );
+  // Write only once every contract is valid, so a broken one never leaves half a section.
+  fs.rmSync(assetsDir, { recursive: true, force: true });
+  fs.mkdirSync(assetsDir, { recursive: true });
   fs.rmSync(docsDir, { recursive: true, force: true });
   fs.mkdirSync(docsDir, { recursive: true });
   fs.writeFileSync(

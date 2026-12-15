@@ -159,11 +159,14 @@ describe('generateCsvDocs', () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', contract);
     write('docs/guides/intro.md', 'keep');
+    write('static/table-schemas/feed.sample.csv', 'old');
 
     await expect(
       generateCsvDocs({ ...base(), section: 'guides' }),
     ).rejects.toThrow('holds files this plugin did not write (intro.md)');
     expect(read('docs/guides/intro.md')).toBe('keep');
+    // refused before anything is deleted, so the last good output stays
+    expect(read('static/table-schemas/feed.sample.csv')).toBe('old');
   });
 
   it('accepts a nested section', async () => {
