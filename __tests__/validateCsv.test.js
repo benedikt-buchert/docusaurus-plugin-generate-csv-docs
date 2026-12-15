@@ -43,6 +43,16 @@ describe('validateCsv', () => {
     expect(validateCsv({ siteDir, run })).toBe(true);
     expect(run.mock.calls.map((c) => path.basename(c[1][1]))).toEqual([
       'feed.sample.csv',
+      'feed2.sample.csv',
+    ]);
+  });
+
+  it('checks every sample even after one fails', () => {
+    const run = jest.fn(() => ({ status: 1 }));
+    expect(validateCsv({ siteDir, run })).toBe(false);
+    expect(run.mock.calls.map((c) => path.basename(c[1][1]))).toEqual([
+      'feed.sample.csv',
+      'feed2.sample.csv',
     ]);
   });
 

@@ -71,5 +71,6 @@ export function validateCsv({
     .readdirSync(assetsDir)
     .filter((f) => f.endsWith('.tableschema.json'))
     .map((f) => f.replace('.tableschema.json', ''))
-    .every((name) => check(name, path.join(assetsDir, `${name}.sample.csv`)));
+    .map((name) => check(name, path.join(assetsDir, `${name}.sample.csv`)))
+    .every(Boolean); // check all, so every broken sample is reported
 }
