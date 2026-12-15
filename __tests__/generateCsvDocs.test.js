@@ -182,6 +182,7 @@ describe('generateCsvDocs', () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', contract);
     write('docs/csv-reference/old.mdx', 'stale');
+    write('docs/csv-reference/.DS_Store', ''); // Finder metadata must not block generation
     write('static/table-schemas/old.tableschema.json', '{}');
     write('static/table-schemas/old.sample.csv', 'a');
 

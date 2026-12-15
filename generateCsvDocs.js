@@ -116,7 +116,10 @@ export default async function generateCsvDocs({
         .filter(
           (e) =>
             !e.isFile() ||
-            !(e.name === '_category_.json' || e.name.endsWith('.mdx')),
+            !(
+              e.name.endsWith('.mdx') ||
+              ['_category_.json', '.DS_Store', 'Thumbs.db'].includes(e.name)
+            ),
         )
         .map((e) => e.name)
     : [];
