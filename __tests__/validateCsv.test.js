@@ -56,6 +56,12 @@ describe('validateCsv', () => {
     ]);
   });
 
+  it('stops after the first sample when the CLI is missing', () => {
+    const run = jest.fn(() => ({ error: new Error('ENOENT') }));
+    expect(validateCsv({ siteDir, run })).toBe(false);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it('reports a failed check, an unknown contract and a missing CLI', () => {
     expect(
       validateCsv({

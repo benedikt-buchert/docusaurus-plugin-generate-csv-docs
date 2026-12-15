@@ -35,6 +35,7 @@ export function validateCsv({
   const { schemaDir } = getPathsForVersion(version, siteDir);
   const assetsDir = path.join(siteDir, 'static', assetsUrlFor(version));
 
+  let cliMissing = false;
   const check = (name, csvFile) => {
     const tableSchema = path.join(assetsDir, `${name}.tableschema.json`);
     const source = path.join(schemaDir, CONTRACTS_DIR, `${name}.json`);
@@ -51,6 +52,7 @@ export function validateCsv({
       frictionlessArgs(csvFile, tableSchema, delimiter),
     );
     if (result.error) {
+      cliMissing = true;
       console.error(
         '❌ Frictionless CLI not found. Install it with: pip install frictionless',
       );
@@ -67,10 +69,13 @@ export function validateCsv({
   }
   if (contract) return check(contract, file);
   if (!fs.existsSync(assetsDir)) return true; // no CSV contracts yet
-  return fs
-    .readdirSync(assetsDir)
-    .filter((f) => f.endsWith('.tableschema.json'))
-    .map((f) => f.replace('.tableschema.json', ''))
-    .map((name) => check(name, path.join(assetsDir, `${name}.sample.csv`)))
-    .every(Boolean); // check all, so every broken sample is reported
+  // Check every sample, so each broken one is reported; stop only if the CLI is missing.
+  let ok = true;
+  for (const f of fs.readdirSync(assetsDir)) {
+    if (!f.endsWith('.tableschema.json')) continue;
+    const name = f.replace('.tableschema.json', '');
+    ok = check(name, path.join(assetsDir, `${name}.sample.csv`)) && ok;
+    if (cliMissing) break;
+  }
+  return ok;
 }
