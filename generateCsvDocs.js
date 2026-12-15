@@ -68,9 +68,12 @@ export default async function generateCsvDocs({
   const assetsDir = path.join(siteDir, 'static', assetsUrl);
   const docsDir = path.join(outputDir, section);
   const partialsDir = path.join(outputDir, 'partials', section);
+  // No repo host configured: no edit link rather than a broken one.
   const editBase = (
     editUrlBase ||
-    `https://github.com/${organizationName}/${projectName}/edit/main`
+    (organizationName &&
+      `https://github.com/${organizationName}/${projectName}/edit/main`) ||
+    ''
   ).replace(/\/+$/, '');
   const root = repoRoot(siteDir);
   const toPosix = (p) => p.split(path.sep).join('/');
@@ -96,7 +99,8 @@ export default async function generateCsvDocs({
         schema.properties || {},
         schema['x-csv']?.delimiter || ',',
       );
-      const editUrl = `${editBase}/${toPosix(path.relative(root, sourcePath))}`;
+      const editUrl =
+        editBase && `${editBase}/${toPosix(path.relative(root, sourcePath))}`;
       pages.push({
         name,
         table,
