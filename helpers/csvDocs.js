@@ -61,13 +61,24 @@ export function toTableSchema(name, schema) {
   const props = schema.properties || {};
   const required = new Set(schema.required || []);
   const columns = schema['x-csv-columns'] || Object.keys(props);
-  const missing = [...required].filter((r) => !columns.includes(r));
-  if (missing.length)
+  const csv = schema['x-csv'] || {};
+  const keys = [].concat(csv.primaryKey || []);
+  const notColumns = [...new Set([...required, ...keys])].filter(
+    (c) => !columns.includes(c),
+  );
+  if (notColumns.length)
     throw new Error(
-      `${name}: required but not a column: ${missing.join(', ')}`,
+      `${name}: required or primary key but not a column: ${notColumns.join(', ')}`,
+    );
+  // The sample file must pass its own contract, so these cells need a value.
+  const noExamples = [...new Set([...required, ...keys])].filter(
+    (c) => !props[c]?.examples?.length,
+  );
+  if (noExamples.length)
+    throw new Error(
+      `${name}: required or primary key column needs examples: ${noExamples.join(', ')}`,
     );
 
-  const csv = schema['x-csv'] || {};
   const table = {
     $schema: 'https://specs.frictionlessdata.io/schemas/table-schema.json',
     title: schema.title,
@@ -206,7 +217,7 @@ export function renderCsvDoc({
     partials.top && `import TopPartial from '${partials.top}';`,
     partials.bottom && `import BottomPartial from '${partials.bottom}';`,
     (partials.top || partials.bottom) && '',
-    `# ${title}`,
+    `# ${md(title)}`,
     '',
     schema.description && `${md(schema.description)}\n`,
     partials.top && '<TopPartial />\n',
