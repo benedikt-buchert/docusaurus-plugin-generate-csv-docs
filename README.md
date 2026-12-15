@@ -36,7 +36,7 @@ plugins: [
 | ------------- | ---------------------------------------------- | ---------------------------------- |
 | `section`     | `csv-reference`                                | Docs folder and URL segment        |
 | `label`       | `CSV Reference`                                | Sidebar label                      |
-| `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link |
+| `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link. The file path after it is relative to the repo root (the folder with `.git`), or to the site folder when there is no `.git` |
 
 ## Write a contract
 

@@ -89,6 +89,17 @@ describe('generateCsvDocs', () => {
     );
   });
 
+  it('links relative to the site when there is no .git', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    await generateCsvDocs(base());
+
+    expect(read('docs/csv-reference/feed.mdx')).toContain(
+      'custom_edit_url: https://github.com/org/repo/edit/main/static/schemas/csv/feed.json\n',
+    );
+  });
+
   it('uses the version folders like the schema docs', async () => {
     write('versions.json', ['1.0.0']);
     write('static/schemas/next/components/product.json', component);

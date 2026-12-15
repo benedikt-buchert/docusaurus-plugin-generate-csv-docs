@@ -15,11 +15,11 @@ export function assetsUrlFor(version) {
 }
 
 // Edit links are relative to the repo root: the nearest folder with .git.
-// No .git found (e.g. a copy outside git): the folder above the site.
+// No .git (e.g. a Docker build): the site folder; set editUrlBase to add a subfolder.
 function repoRoot(siteDir) {
   for (let dir = siteDir; ; dir = path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, '.git'))) return dir;
-    if (dir === path.dirname(dir)) return path.join(siteDir, '..');
+    if (dir === path.dirname(dir)) return siteDir;
   }
 }
 
