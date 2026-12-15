@@ -1,5 +1,6 @@
 ---
 slug: /
+sidebar_position: 0
 ---
 
 # CSV Docs Demo
