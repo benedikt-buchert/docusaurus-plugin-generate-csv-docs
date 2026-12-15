@@ -44,6 +44,11 @@ export default async function generateCsvDocs({
   section = 'csv-reference',
   label = 'CSV Reference',
 }) {
+  // The section folder is deleted and rewritten, so it must be one plain folder name.
+  if (!/^[\w-]+$/.test(section))
+    throw new Error(
+      `section must be a folder name like "csv-reference", got ${JSON.stringify(section)}`,
+    );
   const { schemaDir, outputDir } = getPathsForVersion(version, siteDir);
   const contractsDir = path.join(schemaDir, CONTRACTS_DIR);
   if (!fs.existsSync(contractsDir)) return [];

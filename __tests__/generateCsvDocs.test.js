@@ -141,6 +141,20 @@ describe('generateCsvDocs', () => {
     );
   });
 
+  it.each(['', '.', '../docs', 'a/b'])(
+    'refuses section %j so docs/ is never deleted',
+    async (section) => {
+      write('static/schemas/components/product.json', component);
+      write('static/schemas/csv/feed.json', contract);
+      write('docs/intro.md', 'keep');
+
+      await expect(generateCsvDocs({ ...base(), section })).rejects.toThrow(
+        'section must be a folder name',
+      );
+      expect(read('docs/intro.md')).toBe('keep');
+    },
+  );
+
   it('removes pages and files of deleted contracts', async () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', contract);

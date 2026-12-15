@@ -38,6 +38,9 @@ plugins: [
 | `label`       | `CSV Reference`                                | Sidebar label                      |
 | `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link |
 
+The plugin owns `docs/<section>/` and `static/table-schemas/`: it deletes and rewrites them on every
+start and build. Put your own text in [partials](#partials), not in those folders.
+
 ## Write a contract
 
 Put one JSON Schema per CSV file in `static/schemas/next/csv/` (or `static/schemas/csv/` without versioning):
