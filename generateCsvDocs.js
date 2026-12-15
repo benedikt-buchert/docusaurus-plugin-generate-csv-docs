@@ -19,6 +19,8 @@ async function loadFlatSchema(file) {
   return mergeAllOf(schema, {
     ignoreAdditionalProperties: true,
     resolvers: {
+      // The contract's own examples replace the component's instead of adding to them.
+      examples: (values) => values[0],
       // integer narrows number (a CSV contract tightening a shared component)
       type(values) {
         const types = new Set(values.flat());

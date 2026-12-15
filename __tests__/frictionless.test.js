@@ -16,7 +16,7 @@ const component = {
   type: 'object',
   properties: {
     id: { type: 'string', examples: ['SKU_1', 'SKU_2'] },
-    quantity: { type: 'number', examples: [1, 2] },
+    quantity: { type: 'number', examples: [1.5, 2] },
   },
 };
 const contract = {
@@ -25,7 +25,7 @@ const contract = {
   allOf: [{ $ref: '../components/product.json' }],
   properties: {
     id: { pattern: '^SKU_[0-9]+$' },
-    quantity: { type: 'integer', minimum: 0 },
+    quantity: { type: 'integer', minimum: 0, examples: [1, 2] },
     code: { type: 'string', pattern: '[0-9]', examples: ['a7', 'b8'] },
     in_stock: { type: 'boolean', examples: [true, false] },
     updated_at: {

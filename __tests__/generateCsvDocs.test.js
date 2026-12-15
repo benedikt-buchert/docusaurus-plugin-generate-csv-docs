@@ -160,7 +160,7 @@ describe('generateCsvDocs', () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', {
       ...contract,
-      properties: { price: { type: 'integer' } },
+      properties: { price: { type: 'integer', examples: [9, 3] } },
     });
 
     await generateCsvDocs(base());
@@ -169,6 +169,22 @@ describe('generateCsvDocs', () => {
       read('static/table-schemas/feed.tableschema.json'),
     );
     expect(table.fields.find((f) => f.name === 'price').type).toBe('integer');
+    // the contract's examples replace the component's 9.5
+    expect(read('static/table-schemas/feed.sample.csv')).toBe(
+      'id,price\nA1,9\nB2,3\n',
+    );
+  });
+
+  it('refuses an integer column that keeps a decimal example', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', {
+      ...contract,
+      properties: { price: { type: 'integer' } },
+    });
+
+    await expect(generateCsvDocs(base())).rejects.toThrow(
+      'feed.price: example 9.5 is not a whole number',
+    );
   });
 
   it('refuses a contract that changes a column to another type', async () => {
