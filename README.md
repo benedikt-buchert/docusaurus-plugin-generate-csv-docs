@@ -36,7 +36,7 @@ plugins: [
 | ------------- | ---------------------------------------------- | ---------------------------------- |
 | `section`     | `csv-reference`                                | Docs folder and URL segment. Folder names only (`a/b` is fine), not `partials`, none starting with `_` |
 | `label`       | `CSV Reference`                                | Sidebar label                      |
-| `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link |
+| `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link. The file path after it is relative to the repo root (the folder with `.git`), or to the site folder when there is no `.git` |
 
 The plugin owns `docs/<section>/` and `static/table-schemas/`: it deletes and rewrites them on every
 start and build. Put your own text in [partials](#partials), not in those folders. If `docs/<section>/`
