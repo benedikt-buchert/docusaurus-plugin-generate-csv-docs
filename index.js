@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import generateCsvDocs, { CONTRACTS_DIR } from './generateCsvDocs.js';
+import generateCsvDocs from './generateCsvDocs.js';
 import { validateCsv } from './validateCsv.js';
 
 /**
@@ -40,14 +40,8 @@ export default async function pluginGenerateCsvDocs(context, options = {}) {
     name: 'docusaurus-plugin-generate-csv-docs',
 
     getPathsToWatch() {
-      return [
-        path.join(
-          siteDir,
-          'static/schemas',
-          isVersioned ? 'next' : '',
-          CONTRACTS_DIR,
-        ),
-      ];
+      // Whole schema folder: contracts $ref shared components outside csv/.
+      return [path.join(siteDir, 'static/schemas', isVersioned ? 'next' : '')];
     },
 
     async loadContent() {

@@ -41,7 +41,7 @@ it('generates every version and "current" on load, like the schema docs', async 
     label: 'Files',
   });
   expect(instance.getPathsToWatch()).toEqual([
-    path.join(siteDir, 'static/schemas/next/csv'),
+    path.join(siteDir, 'static/schemas/next'),
   ]);
 });
 
@@ -52,7 +52,7 @@ it('generates once without a version on an unversioned site', async () => {
     undefined,
   ]);
   expect(instance.getPathsToWatch()).toEqual([
-    path.join(siteDir, 'static/schemas/csv'),
+    path.join(siteDir, 'static/schemas'),
   ]);
 });
 

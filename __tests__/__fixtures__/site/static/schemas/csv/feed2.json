@@ -1,0 +1,5 @@
+{
+  "x-csv": { "delimiter": ";" },
+  "x-csv-columns": ["a"],
+  "properties": { "a": { "type": "string" } }
+}

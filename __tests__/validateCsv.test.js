@@ -43,7 +43,23 @@ describe('validateCsv', () => {
     expect(validateCsv({ siteDir, run })).toBe(true);
     expect(run.mock.calls.map((c) => path.basename(c[1][1]))).toEqual([
       'feed.sample.csv',
+      'feed2.sample.csv',
     ]);
+  });
+
+  it('checks every sample even after one fails', () => {
+    const run = jest.fn(() => ({ status: 1 }));
+    expect(validateCsv({ siteDir, run })).toBe(false);
+    expect(run.mock.calls.map((c) => path.basename(c[1][1]))).toEqual([
+      'feed.sample.csv',
+      'feed2.sample.csv',
+    ]);
+  });
+
+  it('stops after the first sample when the CLI is missing', () => {
+    const run = jest.fn(() => ({ error: new Error('ENOENT') }));
+    expect(validateCsv({ siteDir, run })).toBe(false);
+    expect(run).toHaveBeenCalledTimes(1);
   });
 
   it('reports a failed check, an unknown contract and a missing CLI', () => {
