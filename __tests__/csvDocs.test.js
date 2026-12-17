@@ -78,6 +78,36 @@ describe('toTableSchema', () => {
     );
   });
 
+  it('refuses a primary key that is not a column', () => {
+    const typo = { ...schema, 'x-csv': { primaryKey: ['sku'] } };
+    expect(() => toTableSchema('x', typo)).toThrow(
+      'x: required or primary key but not a column: sku',
+    );
+  });
+
+  it('refuses a required or key column without examples', () => {
+    const noExamples = {
+      required: ['a'],
+      'x-csv': { primaryKey: ['b'] },
+      'x-csv-columns': ['a', 'b'],
+      properties: { a: { type: 'string' }, b: { type: 'string' } },
+    };
+    expect(() => toTableSchema('x', noExamples)).toThrow(
+      'x: required or primary key column needs examples: a, b',
+    );
+  });
+
+  it('reports a misspelled property as undefined, not as missing examples', () => {
+    const typo = {
+      required: ['sku'],
+      'x-csv-columns': ['sku'],
+      properties: { SKU: { type: 'string', examples: ['A'] } },
+    };
+    expect(() => toTableSchema('x', typo)).toThrow(
+      'x.sku: column is not defined in the schema',
+    );
+  });
+
   it('refuses a column without a type', () => {
     const untyped = {
       properties: { flag: { description: 'no type' } },
@@ -211,6 +241,18 @@ describe('renderCsvDoc', () => {
     expect(md).toContain(
       '| `code` | string | `pattern: /^[A-Z]{3}$/` | `<ABC>` | Use &#123;curly&#125; &#60;b&#62; |',
     );
+  });
+
+  it('escapes MDX characters in the title', () => {
+    const md = renderCsvDoc({
+      name: 't',
+      schema: { ...schema, title: 'Feed {v2} <b>' },
+      table,
+      sample: 'item_id\nA1\n',
+      assetsUrl: '/table-schemas',
+    });
+    expect(md).toContain('\n# Feed &#123;v2&#125; &#60;b&#62;\n');
+    expect(md).toContain('title: "Feed {v2} <b>"');
   });
 
   it('places partials after the description and at the bottom', () => {

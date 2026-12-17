@@ -61,13 +61,15 @@ export function toTableSchema(name, schema) {
   const props = schema.properties || {};
   const required = new Set(schema.required || []);
   const columns = schema['x-csv-columns'] || Object.keys(props);
-  const missing = [...required].filter((r) => !columns.includes(r));
-  if (missing.length)
-    throw new Error(
-      `${name}: required but not a column: ${missing.join(', ')}`,
-    );
-
   const csv = schema['x-csv'] || {};
+  const mustFill = [
+    ...new Set([...required, ...[].concat(csv.primaryKey || [])]),
+  ];
+  const notColumns = mustFill.filter((c) => !columns.includes(c));
+  if (notColumns.length)
+    throw new Error(
+      `${name}: required or primary key but not a column: ${notColumns.join(', ')}`,
+    );
   const table = {
     $schema: 'https://specs.frictionlessdata.io/schemas/table-schema.json',
     title: schema.title,
@@ -77,6 +79,13 @@ export function toTableSchema(name, schema) {
     ),
     missingValues: [''],
   };
+  // After the fields, so an undefined column gets toField's clearer error.
+  // The sample file must pass its own contract, so these cells need a value.
+  const noExamples = mustFill.filter((c) => !props[c]?.examples?.length);
+  if (noExamples.length)
+    throw new Error(
+      `${name}: required or primary key column needs examples: ${noExamples.join(', ')}`,
+    );
   if (csv.primaryKey) table.primaryKey = csv.primaryKey;
   return table;
 }
@@ -101,7 +110,7 @@ export function sampleCsv(table, props, delimiter = ',') {
   const counts = table.fields
     .filter((f) => keyCols.has(f.name))
     .map((f) => examples(f).length);
-  const rowCount = Math.max(1, Math.min(3, ...counts));
+  const rowCount = Math.min(3, ...counts); // toTableSchema ensures each count >= 1
   const lines = [table.fields.map((f) => f.name).join(delimiter)];
   for (let i = 0; i < rowCount; i += 1) {
     lines.push(
@@ -206,7 +215,7 @@ export function renderCsvDoc({
     partials.top && `import TopPartial from '${partials.top}';`,
     partials.bottom && `import BottomPartial from '${partials.bottom}';`,
     (partials.top || partials.bottom) && '',
-    `# ${title}`,
+    `# ${md(title)}`,
     '',
     schema.description && `${md(schema.description)}\n`,
     partials.top && '<TopPartial />\n',
