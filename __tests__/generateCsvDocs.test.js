@@ -13,7 +13,7 @@ const component = {
 };
 
 const contract = {
-  $id: 'https://example.com/schemas/csv/feed.json',
+  $id: 'https://example.com/schemas/data-contracts/feed.json',
   title: 'Feed CSV',
   description: 'One row per product.',
   'x-csv': { fileName: 'feed.csv', primaryKey: ['id'] },
@@ -48,7 +48,7 @@ afterEach(() => fs.rmSync(siteDir, { recursive: true, force: true }));
 describe('generateCsvDocs', () => {
   it('writes Table Schema, sample and page for an unversioned site', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
 
     const result = await generateCsvDocs(base());
 
@@ -60,73 +60,73 @@ describe('generateCsvDocs', () => {
     expect(read('static/table-schemas/feed.sample.csv')).toBe(
       'id,price\nA1,9.5\nB2,3\n',
     );
-    const page = read('docs/csv-reference/feed.mdx');
+    const page = read('docs/data-contracts/feed.mdx');
     expect(page).toContain('# Feed CSV');
     expect(page).toContain('(pathname:///table-schemas/feed.sample.csv)');
     expect(page).toContain(
       'custom_edit_url: https://github.com/org/repo/edit/main/',
     );
     expect(page).toMatch(
-      /custom_edit_url: .*\/static\/schemas\/csv\/feed\.json\n/,
+      /custom_edit_url: .*\/static\/schemas\/data-contracts\/feed\.json\n/,
     );
-    expect(JSON.parse(read('docs/csv-reference/_category_.json'))).toEqual({
-      label: 'CSV Reference',
+    expect(JSON.parse(read('docs/data-contracts/_category_.json'))).toEqual({
+      label: 'Data Contracts',
     });
   });
 
   it.each([
-    ['at the repo root', '', 'static/schemas/csv/feed.json'],
-    ['in a subfolder', 'demo', 'demo/static/schemas/csv/feed.json'],
+    ['at the repo root', '', 'static/schemas/data-contracts/feed.json'],
+    ['in a subfolder', 'demo', 'demo/static/schemas/data-contracts/feed.json'],
   ])('links the source file for a site %s', async (_, sub, file) => {
     fs.mkdirSync(path.join(siteDir, '.git'));
     write(`${sub}/static/schemas/components/product.json`, component);
-    write(`${sub}/static/schemas/csv/feed.json`, contract);
+    write(`${sub}/static/schemas/data-contracts/feed.json`, contract);
 
     await generateCsvDocs({ ...base(), siteDir: path.join(siteDir, sub) });
 
-    expect(read(`${sub}/docs/csv-reference/feed.mdx`)).toContain(
+    expect(read(`${sub}/docs/data-contracts/feed.mdx`)).toContain(
       `custom_edit_url: https://github.com/org/repo/edit/main/${file}\n`,
     );
   });
 
   it('links relative to the site when there is no .git', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
 
     await generateCsvDocs(base());
 
-    expect(read('docs/csv-reference/feed.mdx')).toContain(
-      'custom_edit_url: https://github.com/org/repo/edit/main/static/schemas/csv/feed.json\n',
+    expect(read('docs/data-contracts/feed.mdx')).toContain(
+      'custom_edit_url: https://github.com/org/repo/edit/main/static/schemas/data-contracts/feed.json\n',
     );
   });
 
   it('writes no edit link without editUrlBase or organizationName', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
 
     await generateCsvDocs({ siteDir });
 
-    expect(read('docs/csv-reference/feed.mdx')).not.toContain('custom_edit_url');
+    expect(read('docs/data-contracts/feed.mdx')).not.toContain('custom_edit_url');
   });
 
   it('uses the version folders like the schema docs', async () => {
     write('versions.json', ['1.0.0']);
     write('static/schemas/next/components/product.json', component);
-    write('static/schemas/next/csv/feed.json', contract);
+    write('static/schemas/next/data-contracts/feed.json', contract);
     write('static/schemas/1.0.0/components/product.json', component);
-    write('static/schemas/1.0.0/csv/feed.json', contract);
+    write('static/schemas/1.0.0/data-contracts/feed.json', contract);
 
     await generateCsvDocs({ ...base(), version: 'current' });
     await generateCsvDocs({ ...base(), version: '1.0.0' });
 
-    expect(read('docs/csv-reference/feed.mdx')).toContain(
+    expect(read('docs/data-contracts/feed.mdx')).toContain(
       'pathname:///table-schemas/next/feed.sample.csv',
     );
     expect(exists('static/table-schemas/next/feed.tableschema.json')).toBe(
       true,
     );
     expect(
-      read('versioned_docs/version-1.0.0/csv-reference/feed.mdx'),
+      read('versioned_docs/version-1.0.0/data-contracts/feed.mdx'),
     ).toContain('pathname:///table-schemas/1.0.0/feed.sample.csv');
     expect(exists('static/table-schemas/1.0.0/feed.tableschema.json')).toBe(
       true,
@@ -134,32 +134,32 @@ describe('generateCsvDocs', () => {
   });
 
   it('does nothing for a version without CSV contracts', async () => {
-    write('docs/csv-reference/keep.mdx', 'hand-written');
+    write('docs/data-contracts/keep.mdx', 'hand-written');
 
     expect(await generateCsvDocs(base())).toEqual([]);
-    expect(read('docs/csv-reference/keep.mdx')).toBe('hand-written');
+    expect(read('docs/data-contracts/keep.mdx')).toBe('hand-written');
   });
 
   it('includes scoped partials, like the schema docs', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
-    write('docs/partials/csv-reference/_feed.mdx', 'Top');
-    write('docs/partials/csv-reference/_feed_bottom.mdx', 'Bottom');
+    write('static/schemas/data-contracts/feed.json', contract);
+    write('docs/partials/data-contracts/_feed.mdx', 'Top');
+    write('docs/partials/data-contracts/_feed_bottom.mdx', 'Bottom');
 
     await generateCsvDocs(base());
 
-    const page = read('docs/csv-reference/feed.mdx');
+    const page = read('docs/data-contracts/feed.mdx');
     expect(page).toContain(
-      "import TopPartial from '@site/docs/partials/csv-reference/_feed.mdx';",
+      "import TopPartial from '@site/docs/partials/data-contracts/_feed.mdx';",
     );
     expect(page).toContain(
-      "import BottomPartial from '@site/docs/partials/csv-reference/_feed_bottom.mdx';",
+      "import BottomPartial from '@site/docs/partials/data-contracts/_feed_bottom.mdx';",
     );
   });
 
   it('honours the section, label and editUrlBase options', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
 
     await generateCsvDocs({
       ...base(),
@@ -172,7 +172,7 @@ describe('generateCsvDocs', () => {
       label: 'Files',
     });
     expect(read('docs/files/feed.mdx')).toMatch(
-      /custom_edit_url: https:\/\/git\.example\.com\/edit\/.*static\/schemas\/csv\/feed\.json\n/,
+      /custom_edit_url: https:\/\/git\.example\.com\/edit\/.*static\/schemas\/data-contracts\/feed\.json\n/,
     );
   });
 
@@ -180,7 +180,7 @@ describe('generateCsvDocs', () => {
     'refuses section %j so docs/ is never deleted',
     async (section) => {
       write('static/schemas/components/product.json', component);
-      write('static/schemas/csv/feed.json', contract);
+      write('static/schemas/data-contracts/feed.json', contract);
       write('docs/intro.md', 'keep');
 
       await expect(generateCsvDocs({ ...base(), section })).rejects.toThrow(
@@ -192,7 +192,7 @@ describe('generateCsvDocs', () => {
 
   it('refuses to delete a section folder with files it did not write', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
     write('docs/guides/intro.md', 'keep');
     write('static/table-schemas/feed.sample.csv', 'old');
 
@@ -206,7 +206,7 @@ describe('generateCsvDocs', () => {
 
   it('accepts a nested section', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
 
     await generateCsvDocs({ ...base(), section: 'reference/csv' });
 
@@ -215,15 +215,15 @@ describe('generateCsvDocs', () => {
 
   it('removes pages and files of deleted contracts', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
-    write('docs/csv-reference/old.mdx', 'stale');
-    write('docs/csv-reference/.DS_Store', ''); // Finder metadata must not block generation
+    write('static/schemas/data-contracts/feed.json', contract);
+    write('docs/data-contracts/old.mdx', 'stale');
+    write('docs/data-contracts/.DS_Store', ''); // Finder metadata must not block generation
     write('static/table-schemas/old.tableschema.json', '{}');
     write('static/table-schemas/old.sample.csv', 'a');
 
     await generateCsvDocs(base());
 
-    expect(exists('docs/csv-reference/old.mdx')).toBe(false);
+    expect(exists('docs/data-contracts/old.mdx')).toBe(false);
     expect(
       fs.readdirSync(path.join(siteDir, 'static/table-schemas')).sort(),
     ).toEqual(['feed.sample.csv', 'feed.tableschema.json']);
@@ -231,7 +231,7 @@ describe('generateCsvDocs', () => {
 
   it('lets a contract narrow a shared number column to integer', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', {
+    write('static/schemas/data-contracts/feed.json', {
       ...contract,
       properties: { price: { type: 'integer', examples: [9, 3] } },
     });
@@ -250,7 +250,7 @@ describe('generateCsvDocs', () => {
 
   it('refuses an integer column that keeps a decimal example', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', {
+    write('static/schemas/data-contracts/feed.json', {
       ...contract,
       properties: { price: { type: 'integer' } },
     });
@@ -262,7 +262,7 @@ describe('generateCsvDocs', () => {
 
   it('refuses a contract that changes a column to another type', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', {
+    write('static/schemas/data-contracts/feed.json', {
       ...contract,
       properties: { price: { type: 'string' } },
     });
@@ -273,11 +273,11 @@ describe('generateCsvDocs', () => {
   });
 
   it('fails with every broken contract named', async () => {
-    write('static/schemas/csv/a.json', {
+    write('static/schemas/data-contracts/a.json', {
       properties: { tags: { type: 'array' } },
       'x-csv-columns': ['tags'],
     });
-    write('static/schemas/csv/b.json', { 'x-csv-columns': ['missing'] });
+    write('static/schemas/data-contracts/b.json', { 'x-csv-columns': ['missing'] });
 
     await expect(generateCsvDocs(base())).rejects.toThrow(
       /a: a\.tags: array cannot be a CSV column[\s\S]*b: b\.missing: column is not defined/,

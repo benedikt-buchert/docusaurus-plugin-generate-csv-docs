@@ -4,12 +4,12 @@
   "scripts": {
     "start": "docusaurus start",
     "build": "docusaurus build",
-    "validate-csv": "docusaurus validate-csv"
+    "validate-data-contract": "docusaurus validate-data-contract"
   },
   "dependencies": {
     "@docusaurus/core": "^3.9.2",
     "@docusaurus/preset-classic": "^3.9.2",
-    "docusaurus-plugin-generate-csv-docs": "file:..",
+    "docusaurus-plugin-generate-data-contract-docs": "file:..",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }

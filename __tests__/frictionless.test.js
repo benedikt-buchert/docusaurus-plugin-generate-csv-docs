@@ -55,7 +55,7 @@ afterEach(() => fs.rmSync(siteDir, { recursive: true, force: true }));
 suite('Frictionless and the generated Table Schema agree', () => {
   it('accepts the generated sample file', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
     await generateCsvDocs({ siteDir, organizationName: 'o', projectName: 'p' });
 
     expect(validateCsv({ siteDir, run })).toBe(true);
@@ -64,7 +64,7 @@ suite('Frictionless and the generated Table Schema agree', () => {
   // Baseline for the reject cases below: the same file with a valid row passes.
   it('accepts the hand-written base file with a valid row', async () => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
     await generateCsvDocs({ siteDir, organizationName: 'o', projectName: 'p' });
     const file = write(
       'good.csv',
@@ -84,7 +84,7 @@ suite('Frictionless and the generated Table Schema agree', () => {
     ['commas instead of semicolons', null],
   ])('rejects %s', async (_, row) => {
     write('static/schemas/components/product.json', component);
-    write('static/schemas/csv/feed.json', contract);
+    write('static/schemas/data-contracts/feed.json', contract);
     await generateCsvDocs({ siteDir, organizationName: 'o', projectName: 'p' });
     const csv =
       row === null

@@ -3,6 +3,6 @@ slug: /
 sidebar_position: 0
 ---
 
-# CSV Docs Demo
+# Data Contract Docs Demo
 
-The pages under **CSV Reference** are generated from the contracts in `static/schemas/csv/`.
+The pages under **Data Contracts** are generated from the contracts in `static/schemas/data-contracts/`.

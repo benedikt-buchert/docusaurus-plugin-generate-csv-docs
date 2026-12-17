@@ -6,7 +6,7 @@ import { getPathsForVersion } from 'docusaurus-plugin-generate-schema-docs/helpe
 import { toTableSchema, sampleCsv, renderCsvDoc } from './helpers/csvDocs.js';
 import { localRefOptions } from './helpers/localRefs.js';
 
-export const CONTRACTS_DIR = 'csv';
+export const CONTRACTS_DIR = 'data-contracts';
 
 /** static/table-schemas/<next|version>, or static/table-schemas when unversioned. */
 export function assetsUrlFor(version) {
@@ -52,13 +52,13 @@ export default async function generateCsvDocs({
   organizationName,
   projectName,
   editUrlBase,
-  section = 'csv-reference',
-  label = 'CSV Reference',
+  section = 'data-contracts',
+  label = 'Data Contracts',
 }) {
   // The section folder is deleted and rewritten: plain folder names only, no leading _ (Docusaurus skips those), never docs/partials.
   if (!/^[a-z0-9-][\w-]*(\/[a-z0-9-][\w-]*)*$/i.test(section) || section.split('/')[0].toLowerCase() === 'partials')
     throw new Error(
-      `section must be a folder name like "csv-reference", not "partials" and not starting with "_", got ${JSON.stringify(section)}`,
+      `section must be a folder name like "data-contracts", not "partials" and not starting with "_", got ${JSON.stringify(section)}`,
     );
   const { schemaDir, outputDir } = getPathsForVersion(version, siteDir);
   const contractsDir = path.join(schemaDir, CONTRACTS_DIR);

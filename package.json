@@ -1,14 +1,14 @@
 {
-  "name": "docusaurus-plugin-generate-csv-docs",
+  "name": "docusaurus-plugin-generate-data-contract-docs",
   "version": "0.1.0",
-  "description": "Docusaurus plugin that turns JSON Schema CSV contracts into Frictionless Table Schemas, sample files and docs pages.",
+  "description": "Docusaurus plugin that turns data contracts written in JSON Schema into docs pages, Frictionless Table Schemas and sample files.",
   "main": "index.js",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/benedikt-buchert/docusaurus-plugin-generate-csv-docs.git"
+    "url": "git+https://github.com/benedikt-buchert/docusaurus-plugin-generate-data-contract-docs.git"
   },
-  "keywords": ["docusaurus", "docusaurus-plugin", "csv", "json-schema", "frictionless", "table-schema", "data-contract"],
+  "keywords": ["docusaurus", "docusaurus-plugin", "data-contract", "csv", "json-schema", "frictionless", "table-schema"],
   "files": ["index.js", "generateCsvDocs.js", "validateCsv.js", "helpers"],
   "scripts": {
     "test": "jest"
