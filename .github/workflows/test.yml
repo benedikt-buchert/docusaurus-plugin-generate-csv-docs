@@ -13,7 +13,13 @@ jobs:
             package-lock.json
             demo/package-lock.json
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'frictionless==5.*'
       - run: npm test
+        env:
+          REQUIRE_FRICTIONLESS: '1'
       - run: npm ci
         working-directory: demo
       - run: npm run build

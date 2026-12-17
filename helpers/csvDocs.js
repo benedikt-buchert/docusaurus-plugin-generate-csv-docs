@@ -25,6 +25,12 @@ export function toField(name, prop, required, contract) {
       throw new Error(`${where}: "${k}" has no Table Schema equivalent`);
   }
 
+  const bad = (prop.examples || []).find((e) => !Number.isInteger(e));
+  if (type[0] === 'integer' && bad !== undefined)
+    throw new Error(
+      `${where}: example ${JSON.stringify(bad)} is not a whole number; set integer examples in the contract`,
+    );
+
   const field = { name, type: type[0] };
   if (prop.title) field.title = prop.title;
   if (prop.description) field.description = prop.description;
