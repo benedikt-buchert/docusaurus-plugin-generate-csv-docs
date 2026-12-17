@@ -141,10 +141,48 @@ describe('generateCsvDocs', () => {
     );
   });
 
+  it.each(['', '.', '../docs', 'a/../..', '/abs', 'partials', 'Partials', 'partials/x', '_csv', 'ref/_csv'])(
+    'refuses section %j so docs/ is never deleted',
+    async (section) => {
+      write('static/schemas/components/product.json', component);
+      write('static/schemas/csv/feed.json', contract);
+      write('docs/intro.md', 'keep');
+
+      await expect(generateCsvDocs({ ...base(), section })).rejects.toThrow(
+        'section must be a folder name',
+      );
+      expect(read('docs/intro.md')).toBe('keep');
+    },
+  );
+
+  it('refuses to delete a section folder with files it did not write', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+    write('docs/guides/intro.md', 'keep');
+    write('static/table-schemas/feed.sample.csv', 'old');
+
+    await expect(
+      generateCsvDocs({ ...base(), section: 'guides' }),
+    ).rejects.toThrow('holds files this plugin did not write (intro.md)');
+    expect(read('docs/guides/intro.md')).toBe('keep');
+    // refused before anything is deleted, so the last good output stays
+    expect(read('static/table-schemas/feed.sample.csv')).toBe('old');
+  });
+
+  it('accepts a nested section', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    await generateCsvDocs({ ...base(), section: 'reference/csv' });
+
+    expect(exists('docs/reference/csv/feed.mdx')).toBe(true);
+  });
+
   it('removes pages and files of deleted contracts', async () => {
     write('static/schemas/components/product.json', component);
     write('static/schemas/csv/feed.json', contract);
     write('docs/csv-reference/old.mdx', 'stale');
+    write('docs/csv-reference/.DS_Store', ''); // Finder metadata must not block generation
     write('static/table-schemas/old.tableschema.json', '{}');
     write('static/table-schemas/old.sample.csv', 'a');
 
