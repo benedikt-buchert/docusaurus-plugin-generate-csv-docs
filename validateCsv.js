@@ -41,7 +41,7 @@ export function validateCsv({
     const source = path.join(schemaDir, CONTRACTS_DIR, `${name}.json`);
     if (!fs.existsSync(tableSchema) || !fs.existsSync(source)) {
       console.error(
-        `❌ Unknown CSV contract "${name}". Run docusaurus generate-csv-docs first.`,
+        `❌ Unknown CSV contract "${name}". Run docusaurus generate-data-contract-docs first.`,
       );
       return false;
     }
@@ -63,7 +63,7 @@ export function validateCsv({
 
   if (contract && !file) {
     console.error(
-      `❌ Give a file to check: docusaurus validate-csv ${contract} path/to/file.csv`,
+      `❌ Give a file to check: docusaurus validate-data-contract ${contract} path/to/file.csv`,
     );
     return false;
   }

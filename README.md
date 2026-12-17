@@ -1,10 +1,14 @@
-# docusaurus-plugin-generate-csv-docs
+# docusaurus-plugin-generate-data-contract-docs
 
-**[Live demo](https://benedikt-buchert.github.io/docusaurus-plugin-generate-csv-docs/)**
+**[Live demo](https://benedikt-buchert.github.io/docusaurus-plugin-generate-data-contract-docs/)**
 
-Docusaurus v3 plugin that documents and checks CSV files from **CSV contracts written in JSON Schema**.
+Docusaurus v3 plugin that documents and checks data from **data contracts written in JSON Schema**.
 Contracts can `$ref` the same components as your tracking schemas, so a CSV export, an API and the
 dataLayer share one definition.
+
+Today it covers the schema part of a data contract for CSV files: columns, types, constraints and
+examples, turned into a Frictionless Table Schema. Other tabular sources (database tables) and the
+rest of a data contract (owner, SLAs, quality rules) can follow without a rename.
 
 Sister plugin of [`docusaurus-plugin-generate-schema-docs`](https://github.com/benedikt-buchert/tracking_docs),
 which it reuses for version paths and constraint formatting.
@@ -13,29 +17,29 @@ For each contract the plugin generates:
 
 | Output                                                   | Used for                                                          |
 | -------------------------------------------------------- | ----------------------------------------------------------------- |
-| `docs/csv-reference/<name>.mdx`                          | The docs page                                                     |
+| `docs/data-contracts/<name>.mdx`                          | The docs page                                                     |
 | `static/table-schemas/<version>/<name>.tableschema.json` | [Frictionless](https://framework.frictionlessdata.io/) validation |
 | `static/table-schemas/<version>/<name>.sample.csv`       | Example file, built from the schema `examples`                    |
 
 ## Install
 
 ```bash
-npm install docusaurus-plugin-generate-csv-docs
+npm install docusaurus-plugin-generate-data-contract-docs
 ```
 
 ```js
 // docusaurus.config.js
 plugins: [
-  'docusaurus-plugin-generate-csv-docs',
+  'docusaurus-plugin-generate-data-contract-docs',
   // or with options:
-  // ['docusaurus-plugin-generate-csv-docs', { section: 'csv-reference', label: 'CSV Reference' }],
+  // ['docusaurus-plugin-generate-data-contract-docs', { section: 'data-contracts', label: 'Data Contracts' }],
 ],
 ```
 
 | Option        | Default                                        | Description                        |
 | ------------- | ---------------------------------------------- | ---------------------------------- |
-| `section`     | `csv-reference`                                | Docs folder and URL segment. Folder names only (`a/b` is fine), not `partials`, none starting with `_` |
-| `label`       | `CSV Reference`                                | Sidebar label                      |
+| `section`     | `data-contracts`                                | Docs folder and URL segment. Folder names only (`a/b` is fine), not `partials`, none starting with `_` |
+| `label`       | `Data Contracts`                                | Sidebar label                      |
 | `editUrlBase` | `https://github.com/<org>/<project>/edit/main` | Base for the "Edit this page" link. The file path after it is relative to the repo root (the folder with `.git`), or to the site folder when there is no `.git` |
 
 The plugin owns `docs/<section>/` and `static/table-schemas/`: it deletes and rewrites them on every
@@ -45,7 +49,7 @@ stops instead of deleting them.
 
 ## Write a contract
 
-Put one JSON Schema per CSV file in `static/schemas/next/csv/` (or `static/schemas/csv/` without versioning):
+Put one JSON Schema per CSV file in `static/schemas/next/data-contracts/` (or `static/schemas/data-contracts/` without versioning):
 
 ```json
 {
@@ -94,26 +98,32 @@ Pages are regenerated on `docusaurus start` and `docusaurus build`, for every do
 
 Same convention as the schema docs. Scoped partials only:
 
-- `docs/partials/csv-reference/_<name>.mdx`: after the description
-- `docs/partials/csv-reference/_<name>_bottom.mdx`: at the end of the page
+- `docs/partials/data-contracts/_<name>.mdx`: after the description
+- `docs/partials/data-contracts/_<name>_bottom.mdx`: at the end of the page
 
 ## Commands
 
 ```bash
-npx docusaurus generate-csv-docs                            # regenerate all versions
-npx docusaurus validate-csv                                 # check every generated sample file
-npx docusaurus validate-csv product-feed path/to/file.csv   # check a file
-npx docusaurus validate-csv product-feed file.csv --docs-version 1.3.0
+npx docusaurus generate-data-contract-docs                            # regenerate all versions
+npx docusaurus validate-data-contract                                 # check every generated sample file
+npx docusaurus validate-data-contract product-feed path/to/file.csv   # check a file
+npx docusaurus validate-data-contract product-feed file.csv --docs-version 1.3.0
 ```
 
-`validate-csv` needs the Frictionless CLI (`pip install frictionless`) and enforces the contract's
+`validate-data-contract` needs the Frictionless CLI (`pip install frictionless`) and enforces the contract's
 delimiter. Frictionless would otherwise guess it.
 
 ## Versioning
 
 `docusaurus version-with-schemas <version>` (from the schema docs plugin) copies `static/schemas/next`,
-including `csv/`, so the new version gets its own CSV pages and `static/table-schemas/<version>/` on
+including `data-contracts/`, so the new version gets its own CSV pages and `static/table-schemas/<version>/` on
 the next start or build.
+
+## Release
+
+Set `version` in `package.json`, merge to `main`, then push a matching tag (`git tag 0.1.0 && git push --tags`).
+The release workflow runs the tests, checks the tag against the version, creates a GitHub release and
+publishes to npm with provenance.
 
 ## Develop
 

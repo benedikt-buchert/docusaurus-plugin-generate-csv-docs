@@ -1,9 +1,9 @@
 export default {
-  title: 'CSV Docs Demo',
+  title: 'Data Contract Docs Demo',
   url: 'https://benedikt-buchert.github.io',
-  baseUrl: '/docusaurus-plugin-generate-csv-docs/',
+  baseUrl: '/docusaurus-plugin-generate-data-contract-docs/',
   organizationName: 'benedikt-buchert',
-  projectName: 'docusaurus-plugin-generate-csv-docs',
+  projectName: 'docusaurus-plugin-generate-data-contract-docs',
   presets: [['classic', { docs: { routeBasePath: '/' }, blog: false }]],
-  plugins: ['docusaurus-plugin-generate-csv-docs'],
+  plugins: ['docusaurus-plugin-generate-data-contract-docs'],
 };

@@ -8,7 +8,7 @@ jest.mock('../generateCsvDocs', () => ({
   __esModule: true,
   default: jest.fn(async () => []),
   assetsUrlFor: jest.requireActual('../generateCsvDocs').assetsUrlFor,
-  CONTRACTS_DIR: 'csv',
+  CONTRACTS_DIR: 'data-contracts',
 }));
 
 const context = (siteDir) => ({
@@ -56,7 +56,7 @@ it('generates once without a version on an unversioned site', async () => {
   ]);
 });
 
-it('adds generate-csv-docs and validate-csv commands', async () => {
+it('adds generate-data-contract-docs and validate-data-contract commands', async () => {
   const instance = await plugin(context(siteDir), {});
   const commands = [];
   const cli = {
@@ -70,7 +70,7 @@ it('adds generate-csv-docs and validate-csv commands', async () => {
   };
   instance.extendCli(cli);
   expect(commands).toEqual([
-    'generate-csv-docs',
-    'validate-csv [contract] [file]',
+    'generate-data-contract-docs',
+    'validate-data-contract [contract] [file]',
   ]);
 });

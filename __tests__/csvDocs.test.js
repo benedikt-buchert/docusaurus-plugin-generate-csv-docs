@@ -168,7 +168,7 @@ describe('renderCsvDoc', () => {
       table,
       sample: sampleCsv(table, schema.properties, ','),
       editUrl:
-        'https://github.com/o/p/edit/main/demo/static/schemas/next/csv/product-feed.json',
+        'https://github.com/o/p/edit/main/demo/static/schemas/next/data-contracts/product-feed.json',
       assetsUrl: '/table-schemas/next',
       partials,
     });
@@ -179,13 +179,13 @@ describe('renderCsvDoc', () => {
     );
   });
 
-  it('does not show the validate-csv command', () => {
-    expect(page()).not.toContain('validate-csv');
+  it('does not show the validate-data-contract command', () => {
+    expect(page()).not.toContain('validate-data-contract');
   });
 
   it('writes frontmatter like the schema docs', () => {
     expect(page()).toMatch(
-      /^---\ntitle: "Product Feed CSV"\ndescription: "Each row is one product."\nsidebar_label: "Product Feed CSV"\ncustom_edit_url: https:\/\/github.com\/o\/p\/edit\/main\/demo\/static\/schemas\/next\/csv\/product-feed.json\n---\n/,
+      /^---\ntitle: "Product Feed CSV"\ndescription: "Each row is one product."\nsidebar_label: "Product Feed CSV"\ncustom_edit_url: https:\/\/github.com\/o\/p\/edit\/main\/demo\/static\/schemas\/next\/data-contracts\/product-feed.json\n---\n/,
     );
   });
 
@@ -257,14 +257,14 @@ describe('renderCsvDoc', () => {
 
   it('places partials after the description and at the bottom', () => {
     const md = page({
-      top: '@site/docs/partials/csv-reference/_product-feed.mdx',
-      bottom: '@site/docs/partials/csv-reference/_product-feed_bottom.mdx',
+      top: '@site/docs/partials/data-contracts/_product-feed.mdx',
+      bottom: '@site/docs/partials/data-contracts/_product-feed_bottom.mdx',
     });
     expect(md).toContain(
-      "import TopPartial from '@site/docs/partials/csv-reference/_product-feed.mdx';",
+      "import TopPartial from '@site/docs/partials/data-contracts/_product-feed.mdx';",
     );
     expect(md).toContain(
-      "import BottomPartial from '@site/docs/partials/csv-reference/_product-feed_bottom.mdx';",
+      "import BottomPartial from '@site/docs/partials/data-contracts/_product-feed_bottom.mdx';",
     );
     const order = [
       'Each row is one product.',

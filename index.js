@@ -5,11 +5,11 @@ import { validateCsv } from './validateCsv.js';
 
 /**
  * Docusaurus plugin: CSV contracts written as JSON Schema in
- * static/schemas/<version>/csv/ become Frictionless Table Schemas, sample
+ * static/schemas/<version>/data-contracts/ become Frictionless Table Schemas, sample
  * files and docs pages. Versioning and partials work like
  * docusaurus-plugin-generate-schema-docs.
  *
- * Options: section ('csv-reference'), label ('CSV Reference'), editUrlBase.
+ * Options: section ('data-contracts'), label ('Data Contracts'), editUrlBase.
  */
 export default async function pluginGenerateCsvDocs(context, options = {}) {
   const { siteDir } = context;
@@ -37,10 +37,10 @@ export default async function pluginGenerateCsvDocs(context, options = {}) {
   };
 
   return {
-    name: 'docusaurus-plugin-generate-csv-docs',
+    name: 'docusaurus-plugin-generate-data-contract-docs',
 
     getPathsToWatch() {
-      // Whole schema folder: contracts $ref shared components outside csv/.
+      // Whole schema folder: contracts $ref shared components outside data-contracts/.
       return [path.join(siteDir, 'static/schemas', isVersioned ? 'next' : '')];
     },
 
@@ -50,7 +50,7 @@ export default async function pluginGenerateCsvDocs(context, options = {}) {
 
     extendCli(cli) {
       cli
-        .command('generate-csv-docs')
+        .command('generate-data-contract-docs')
         .description(
           'Generate Table Schemas, sample files and docs pages from CSV contracts',
         )
@@ -60,7 +60,7 @@ export default async function pluginGenerateCsvDocs(context, options = {}) {
         });
 
       cli
-        .command('validate-csv [contract] [file]')
+        .command('validate-data-contract [contract] [file]')
         .description(
           'Check a CSV file against a contract with Frictionless; without arguments, check every sample file',
         )
