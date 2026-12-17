@@ -100,6 +100,15 @@ describe('generateCsvDocs', () => {
     );
   });
 
+  it('writes no edit link without editUrlBase or organizationName', async () => {
+    write('static/schemas/components/product.json', component);
+    write('static/schemas/csv/feed.json', contract);
+
+    await generateCsvDocs({ siteDir });
+
+    expect(read('docs/csv-reference/feed.mdx')).not.toContain('custom_edit_url');
+  });
+
   it('uses the version folders like the schema docs', async () => {
     write('versions.json', ['1.0.0']);
     write('static/schemas/next/components/product.json', component);
